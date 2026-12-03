@@ -23,10 +23,18 @@ const scoresRouter  = require('./routes/scores');
 const { createAuth } = require('./auth');
 
 // ── Base de données ───────────────────────────────────────────────
-// Base séparée en test pour ne jamais toucher aux données de démo
-const DEFAULT_DB = process.env.NODE_ENV === 'test' ? 'test.sqlite' : 'cyf.sqlite';
-const DB_PATH  = process.env.DB_PATH || path.join(__dirname, 'db', DEFAULT_DB);
-const SCHEMA   = path.join(__dirname, 'db', 'schema.sql');
+// Ordre de priorité : DB_PATH, puis le disque persistant Railway
+// (RAILWAY_VOLUME_MOUNT_PATH, fourni automatiquement), puis server/db/.
+// Base séparée en test pour ne jamais toucher aux données de démo.
+const IS_TEST    = process.env.NODE_ENV === 'test';
+const DEFAULT_DB = IS_TEST ? 'test.sqlite' : 'cyf.sqlite';
+const DB_DIR     = (!IS_TEST && process.env.RAILWAY_VOLUME_MOUNT_PATH) || path.join(__dirname, 'db');
+const DB_PATH    = process.env.DB_PATH || path.join(DB_DIR, DEFAULT_DB);
+const SCHEMA     = path.join(__dirname, 'db', 'schema.sql');
+const SEED       = path.join(__dirname, 'db', 'seed.sql');
+
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+const isNewDb = !fs.existsSync(DB_PATH);
 
 const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
@@ -35,6 +43,12 @@ db.pragma('foreign_keys = ON');
 // Initialiser le schéma si nécessaire
 const schema = fs.readFileSync(SCHEMA, 'utf8');
 db.exec(schema);
+
+// Nouvelle base : charger la démo SM Caen (désactivable avec SEED_DEMO=0)
+if (isNewDb && !IS_TEST && process.env.SEED_DEMO !== '0') {
+  db.exec(fs.readFileSync(SEED, 'utf8'));
+  console.log('🌱  Base créée et données de démo SM Caen chargées.');
+}
 
 // ── Instances modèles ─────────────────────────────────────────────
 const models = {
@@ -46,8 +60,10 @@ const models = {
 
 // ── Application Express ───────────────────────────────────────────
 const app = express();
-// Derrière un proxy (nginx, hébergeur) : TRUST_PROXY=1 pour lire la vraie IP des visiteurs
-if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+// Derrière un proxy (nginx, hébergeur) : TRUST_PROXY=1 pour lire la vraie IP des visiteurs.
+// Sur Railway, activé automatiquement (un seul proxy devant l'application).
+const TRUST_PROXY = process.env.TRUST_PROXY || (process.env.RAILWAY_ENVIRONMENT ? '1' : '');
+if (TRUST_PROXY) app.set('trust proxy', Number(TRUST_PROXY) || TRUST_PROXY);
 app.use(cors());
 app.use(express.json());
 

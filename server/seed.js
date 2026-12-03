@@ -13,7 +13,8 @@ const Database = require('better-sqlite3');
 const path     = require('path');
 const fs       = require('fs');
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'db', 'cyf.sqlite');
+const DB_DIR  = process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, 'db');
+const DB_PATH = process.env.DB_PATH || path.join(DB_DIR, 'cyf.sqlite');
 const SCHEMA  = path.join(__dirname, 'db', 'schema.sql');
 const SEED    = path.join(__dirname, 'db', 'seed.sql');
 

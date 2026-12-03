@@ -9,6 +9,15 @@ ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### 🚀 Mise en ligne
+- Prêt pour Railway : `railway.json` (démarrage, contrôle de santé `/api/health`),
+  Node 22 fixé dans `engines`
+- Base SQLite placée automatiquement sur le disque persistant Railway
+  (`RAILWAY_VOLUME_MOUNT_PATH`) ; dossier de la base créé si absent
+- Une base neuve reçoit la démo SM Caen (`SEED_DEMO=0` pour l'éviter)
+- Derrière le proxy Railway, la vraie IP des visiteurs est lue
+  automatiquement (blocage anti force brute fiable)
+
 ### 🔒 Sécurité
 - Authentification du dashboard club : mot de passe `ADMIN_PASSWORD`,
   session signée de 12 h, écran de connexion et bouton de déconnexion
