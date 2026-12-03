@@ -230,6 +230,25 @@ pm2 save
 pm2 startup
 ```
 
+### Mise en ligne sur Railway (jouable depuis un téléphone)
+
+Le projet est prêt pour [Railway](https://railway.com) (`railway.json`) :
+adresse https fournie (nécessaire au scan QR sur mobile), redéploiement
+automatique à chaque fusion sur `main`.
+
+1. Sur railway.com, se connecter avec le compte GitHub.
+2. **New Project → Deploy from GitHub repo** → choisir `CYF`.
+3. Onglet **Variables** du service : ajouter `ADMIN_PASSWORD`
+   (et, facultatif, `SESSION_SECRET` pour rester connecté après un redéploiement).
+4. **Attacher un volume** au service, chemin de montage `/data` : la base
+   SQLite y est conservée entre les redéploiements. Rien à configurer :
+   Railway fournit `RAILWAY_VOLUME_MOUNT_PATH`, que CYF utilise automatiquement.
+5. **Settings → Networking → Generate Domain** : l'adresse publique du jeu.
+
+Au premier démarrage, la base est créée avec la démo SM Caen
+(codes `VIKING`, `MALHBR`, `NORMAX`, `ORNANO`). `SEED_DEMO=0` pour une base vide.
+Sans volume, la base est perdue à chaque redéploiement.
+
 ### Variables d'environnement
 
 Copier `.env.example` en `.env` et adapter :
